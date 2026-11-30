@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+story_log.txt
+temp_*.mp3
+~/.xai_key
+
+# Bundled Windows ffmpeg from release zip — too large for git; use the v1.2.1 release asset locally
+ffmpeg/
