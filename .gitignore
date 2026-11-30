@@ -4,7 +4,9 @@ __pycache__/
 venv/
 .env
 .pytest_cache/
-.coverage
-htmlcov/
-dist/
-*.egg-info/
+story_log.txt
+temp_*.mp3
+~/.xai_key
+
+# Bundled Windows ffmpeg from release zip — too large for git; use the v1.2.1 release asset locally
+ffmpeg/

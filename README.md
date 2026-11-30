@@ -1,117 +1,101 @@
 # AI Story Creator
 
-A **terminal-based Gen Z story generator** that writes chaotic school scenes **one line at a time**, powered by **[xAI Grok](https://x.ai/api)**.
+A **terminal-based Gen Z story generator** that writes chaotic school scenes **one line at a time**, now powered by **[xAI Grok](https://x.ai/api)**.
 
-You pick a class subject and a story topic, optionally assign items to characters, then Grok adds dialogue from fictional students and teachers until you stop or the scene wraps.
-
-> **Note:** Older versions of this repo described ChatGPT / OpenAI. The app now uses the xAI API (`XAI_API_KEY`) with model **`grok-4.7`** by default.
+This project matches the **[v1.2.1 release](https://github.com/MicahThePro/GPT-Story-Creator/releases/tag/v1.2.1)** (`story-creator.py` + `important.dbconfig`). The zip on the Releases tab also includes **Windows ffmpeg** for TTS; that folder is optional on Linux/macOS if your system can play MP3s.
 
 ---
 
 ## What you need
 
 - **Python 3.10+**
-- An **xAI API key** (free tier / billing is managed in the xAI console)
+- **`story-creator.py`** and **`important.dbconfig`** (both in this repo root)
+- An **xAI API key** from [console.x.ai](https://console.x.ai/)
 
 ---
 
-## Get an xAI API key
-
-1. Go to **[https://console.x.ai/](https://console.x.ai/)** and sign in.
-2. Open **API keys** and create a new key.
-3. Copy the key — you will **not** see it again. Never commit it to Git.
-
----
-
-## Setup (beginner-friendly)
+## Quick start
 
 ```bash
-# 1. Clone the repo
 git clone https://github.com/MicahThePro/GPT-Story-Creator.git
 cd GPT-Story-Creator
 
-# 2. Create a virtual environment (recommended)
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-# 3. Install dependencies
 pip install -r requirements.txt
-# Optional: dev tools for tests
-pip install -r requirements-dev.txt
 
-# 4. Configure your API key
-cp .env.example .env
-# Edit .env and set XAI_API_KEY=...
-# Or export in the terminal:
+# Option A: environment variable (recommended)
 export XAI_API_KEY='your_key_here'
+
+# Option B: the script will prompt once and save to ~/.xai_key
+
+python story-creator.py
 ```
 
-### Optional environment variables
+**Do not double-click the `.py` file** — run it from a terminal (CMD, PowerShell, or bash) as in the release notes.
+
+---
+
+## Environment variables
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `XAI_API_KEY` | *(required)* | Your xAI API key |
-| `XAI_MODEL` | `grok-4.7` | Model id (see [xAI models docs](https://docs.x.ai/docs/models)) |
-| `XAI_BASE_URL` | `https://api.x.ai/v1` | OpenAI-compatible base URL |
-| `STORY_CREATOR_MOCK` | unset | Set to `1` to run **without** calling the API (for testing) |
+| `XAI_API_KEY` | — | Your xAI key (preferred over saved file) |
+| `XAI_MODEL` | `grok-4.7` | Model id ([xAI docs](https://docs.x.ai/docs/models)) |
+| `XAI_BASE_URL` | `https://api.x.ai/v1` | OpenAI-compatible API base |
+| `STORY_CREATOR_SKIP_BOOTSTRAP` | unset | Set to `1` for tests (skips pygame/TTS install) |
 
-**Why `grok-4.7`?** As of late 2025, xAI documents **`grok-4.7`** as the current flagship text model on the public API (500k context, chat completions). You can override with `XAI_MODEL` if you prefer another supported id (e.g. `grok-4.6`).
+**Why `grok-4.7`?** xAI’s public API lists **`grok-4.7`** as the current flagship text model. Override with `XAI_MODEL` if you prefer another supported id.
+
+Older releases saved **`~/.openai_key`** for ChatGPT. This version uses **`~/.xai_key`** and **`XAI_API_KEY`**. Type **`reset-key`** in the app to clear saved keys.
 
 ---
 
-## Run the app
+## Commands (in the story loop)
+
+| Command | Action |
+|---------|--------|
+| `n` / `next` | Next story line |
+| `stop` | Start wrap-up (3 final lines) |
+| `exit` | Leave without saving wrap-up |
+| `tts` | Toggle Edge TTS voices |
+| `auto` | Auto-advance every 3 seconds |
+| `say Name: line` | Add your own line |
+| `help` | Full command list |
+
+---
+
+## Optional: TTS + ffmpeg
+
+Release **v1.2.1** ships a large **`ffmpeg/`** folder for Windows. It is **not** stored in this git repo (size). To match the release bundle:
+
+1. Download [story-creator.zip from v1.2.1](https://github.com/MicahThePro/GPT-Story-Creator/releases/download/v1.2.1/story-creator.zip)
+2. Copy the `ffmpeg` folder next to `story-creator.py`
+
+---
+
+## Tests (no API key)
 
 ```bash
-python -m story_creator
-```
-
-Or after `pip install -e .`:
-
-```bash
-story-creator
-```
-
-### Controls & behavior
-
-- **Empty input** where text is required → the app asks again instead of crashing.
-- **Ctrl+C** → clean exit message (exit code 130).
-- **Missing `XAI_API_KEY`** → friendly instructions on stderr; exit code **1**.
-- **API / network errors** → message explaining what went wrong; your story so far is kept.
-
----
-
-## Run tests (no API key needed)
-
-```bash
-STORY_CREATOR_MOCK=1 pytest -q
-```
-
-Tests also cover the “missing API key” path without calling xAI.
-
----
-
-## Project layout
-
-```
-story_creator/
-  __main__.py      # python -m story_creator
-  cli.py           # prompts, story loop, Ctrl+C handling
-  client.py        # xAI Grok client (OpenAI SDK + base_url)
-  config.py        # env vars & defaults
-  prompts.py       # Gen-Z tone & scene context
-tests/
-requirements.txt
-.env.example
+pip install -r requirements-dev.txt
+STORY_CREATOR_SKIP_BOOTSTRAP=1 pytest -q
 ```
 
 ---
 
-## Voice acting
+## `important.dbconfig`
 
-The README used to mention optional AI voice acting. That is **not implemented** in this CLI yet — only text lines are generated. You can add TTS later as a separate feature.
+Required at runtime. It is public base64 story flavor text (included in releases since v1.0.0). **Not** an API secret.
 
 ---
 
-## License
+## Migrating from OpenAI (v1.2.1 release)
 
-Add a license file if you plan to share this publicly.
+| Before (release) | After (this branch) |
+|------------------|---------------------|
+| `~/.openai_key` | `~/.xai_key` or `XAI_API_KEY` |
+| `gpt-4o-mini` | `grok-4.7` (env override) |
+| `api.openai.com` | `https://api.x.ai/v1` |
+
+Story tone, colors, TTS, item assignment, and commands are unchanged from **v1.2.1**.
